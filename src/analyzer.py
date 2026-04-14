@@ -11,16 +11,19 @@ def calculate_engagement_metrics(df):
     
     df['likes_per_post'] = df['likes_received'] / (df['posts'] + 1)
     df['comments_per_post'] = df['comments_received'] / (df['posts'] + 1)
-    df['shares_per_post'] = df['shares'] / (df['posts'] + 1) * 1.2
+    df['shares_per_post'] = df['shares'] / (df['posts'] + 1)
     
     return df
 
 def analyze_follower_ratio(df):
     df['follower_ratio'] = df['followers'] / (df['following'] + 1)
     
-    df['influence_score'] = (df['followers'] * 0.5 + 
-                              df['engagement_rate'] * 1000 * 0.4 + 
-                              df['posts'] * 0.1)
+    engagement_component = df['engagement_rate'] * 1000 * 0.3
+    followers_component = df['followers'] * 0.5
+    posts_component = df['posts'] * 0.2
+    
+    influence_raw = followers_component + engagement_component + posts_component
+    df['influence_score'] = np.abs(influence_raw)
     
     return df
 
@@ -95,7 +98,8 @@ def calculate_correlation_metrics(df):
     return correlation_matrix
 
 def analyze_growth_potential(df):
-    df['growth_potential'] = (df['following'] / (df['followers'] + 1)) * (1 / (df['account_age_days'] + 1))
+    age_factor = df['account_age_days'] + 1
+    df['growth_potential'] = (df['following'] / (df['followers'] + 1)) * (1 / age_factor)
     
     high_potential = df[df['growth_potential'] > df['growth_potential'].median()]
     
