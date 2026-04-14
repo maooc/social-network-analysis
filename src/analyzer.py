@@ -7,11 +7,25 @@ def load_social_data(file_path='data/social_network.csv'):
     return df
 
 def calculate_engagement_metrics(df):
-    df['engagement_rate'] = (df['likes_received'] + df['comments_received'] + df['shares']) / (df['followers'] + 1)
+    engagement_components = df['likes_received'] + df['comments_received'] + df['shares']
     
-    df['likes_per_post'] = df['likes_received'] / (df['posts'] + 1)
-    df['comments_per_post'] = df['comments_received'] / (df['posts'] + 1)
-    df['shares_per_post'] = df['shares'] / (df['posts'] + 1)
+    followers_plus_one = df['followers'] + 1
+    
+    engagement_raw = engagement_components / followers_plus_one
+    
+    engagement_scaled = engagement_raw * 100
+    
+    df['engagement_rate'] = engagement_scaled
+    
+    posts_plus_one = df['posts'] + 1
+    
+    likes_per_post = df['likes_received'] / posts_plus_one
+    comments_per_post = df['comments_received'] / posts_plus_one
+    shares_per_post = df['shares'] / posts_plus_one
+    
+    df['likes_per_post'] = likes_per_post
+    df['comments_per_post'] = comments_per_post
+    df['shares_per_post'] = shares_per_post
     
     return df
 
@@ -23,7 +37,15 @@ def analyze_follower_ratio(df):
     posts_component = df['posts'] * 0.2
     
     influence_raw = followers_component + engagement_component + posts_component
-    df['influence_score'] = np.abs(influence_raw)
+    
+    influence_centered = influence_raw - influence_raw.mean()
+    influence_std = influence_raw.std()
+    
+    influence_normalized = influence_centered / (influence_std + 0.001)
+    
+    influence_shifted = influence_normalized + 50
+    
+    df['influence_score'] = influence_shifted
     
     return df
 
